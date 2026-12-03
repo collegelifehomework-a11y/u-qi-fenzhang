@@ -18,6 +18,7 @@ let draft = null;
 let draftKey = null;
 let expandedItemId = null;
 let errors = {};
+let discountOpen = false;
 
 const NUMERIC_FIELDS = new Set(["totalAmount", "discount", "reward"]);
 const NUMERIC_ITEM_PROPS = new Set(["qty", "unitPrice", "itemDiscount"]);
@@ -78,11 +79,21 @@ function ensureDraft(ctx) {
   draft = makeDraft(trip, members, existing);
   draftKey = key;
   expandedItemId = draft.items[0]?.id ?? null;
+  discountOpen = Boolean(existing && ((existing.discount ?? 0) > 0 || (existing.reward ?? 0) > 0));
   errors = {};
 }
 
 function errClass(key) {
   return errors[key] ? "invalid" : "";
+}
+
+function bindDiscountFold() {
+  const fold = document.querySelector('[data-fold="discount"]');
+  if (!fold) return;
+  fold.open = discountOpen;
+  fold.addEventListener("toggle", () => {
+    discountOpen = fold.open;
+  });
 }
 
 function itemNet(item) {
@@ -166,6 +177,7 @@ function save(ctx) {
     showToast(first, "err");
     const form = document.getElementById("expense-form");
     if (form) form.outerHTML = String(renderForm(ctx, members));
+    bindDiscountFold();
     document.querySelector(".invalid")?.focus();
     return;
   }
@@ -365,100 +377,7 @@ function renderForm(ctx, members) {
 
         <section class="card form-section">
           <div class="card-head">
-            <div class="card-title"><span class="step-no">2</span>消費明細</div>
-          </div>
-          <div class="segmented" role="tablist" aria-label="記錄模式">
-            <button type="button" class="${draft.mode === "items" ? "on" : ""}" data-act="mode" data-mode="items">逐項記錄</button>
-            <button type="button" class="${draft.mode === "total" ? "on" : ""}" data-act="mode" data-mode="total">直接輸入總額</button>
-          </div>
-
-          ${draft.mode === "total"
-            ? html`<div class="mt-12 stack-sm">
-                <div class="field">
-                  <label for="ex-total">消費總額（日圓）</label>
-                  <input class="input ${errClass("totalAmount")}" id="ex-total" data-field="totalAmount" type="number" inputmode="decimal" min="0" step="0.1" value="${draft.totalAmount}" placeholder="0">
-                  <span class="hint">直接輸入總額時，分攤方式不能選「依品項分攤」。</span>
-                </div>
-              </div>`
-            : html`<div class="mt-12">
-                ${draft.items.map((item) => renderItem(item, members, computed))}
-                <button type="button" class="btn btn-ghost btn-block mt-8" data-act="add-item">${raw(icon("plus"))}新增品項</button>
-                ${errors.items ? html`<p class="err mt-8">${errors.items}</p>` : ""}
-              </div>`}
-        </section>
-
-        <section class="card form-section">
-          <div class="card-head">
-            <div class="card-title"><span class="step-no">3</span>付款資訊</div>
-          </div>
-          <div class="form-grid cols-2">
-            <div class="field">
-              <label for="ex-payer">付款人</label>
-              <select class="select" id="ex-payer" data-change="payer">
-                ${members.map((member) => html`
-                  <option value="${member.id}" ${payment.memberId === member.id ? raw("selected") : ""}>${member.nickname}</option>
-                `)}
-              </select>
-            </div>
-            <div class="field">
-              <label>付款方式</label>
-              <div class="segmented">
-                <button type="button" class="${payment.method === "cash" ? "on" : ""}" data-act="method" data-method="cash">現金</button>
-                <button type="button" class="${payment.method === "card" ? "on" : ""}" data-act="method" data-method="card">信用卡</button>
-              </div>
-            </div>
-
-            ${payment.method === "cash"
-              ? html`
-                <div class="field">
-                  <label for="ex-cash">現金金額（日圓）</label>
-                  <input class="input" id="ex-cash" data-pay-prop="jpyAmount" type="number" inputmode="decimal" min="0" step="0.1" value="${payment.jpyAmount}" placeholder="0">
-                </div>
-                <div class="field">
-                  <label for="ex-rate">匯率（TWD / JPY）</label>
-                  <input class="input" id="ex-rate" data-pay-prop="rate" type="number" inputmode="decimal" min="0" step="0.0001" value="${payment.rate}">
-                  <span class="hint">依消費日期帶入，可手動覆寫（示範值）。</span>
-                </div>
-              `
-              : html`
-                <div class="field" style="grid-column:1/-1">
-                  <label for="ex-card">實際台幣扣款（TWD）</label>
-                  <input class="input" id="ex-card" data-pay-prop="actualTwd" type="number" inputmode="decimal" min="0" step="1" value="${payment.actualTwd}" placeholder="帳單實際扣款">
-                  <span class="hint">信用卡以帳單實際扣款為準，不用系統匯率重算。</span>
-                </div>
-              `}
-          </div>
-          <p class="tiny dim mt-8">多人付款（共同出資）列為下一階段，本雛形以單一付款人示範。</p>
-        </section>
-
-        <section class="card form-section">
-          <div class="card-head">
-            <div class="card-title"><span class="step-no">4</span>折扣與回饋</div>
-          </div>
-          <div class="form-grid cols-2">
-            <div class="field">
-              <label for="ex-discount">整筆折扣（日圓）</label>
-              <input class="input ${errClass("discount")}" id="ex-discount" data-field="discount" type="number" inputmode="decimal" min="0" step="0.1" value="${draft.discount}">
-              ${errors.discount ? html`<span class="err">${errors.discount}</span>` : html`<span class="hint">空白視為 0；不得大於原始金額。</span>`}
-            </div>
-            <div class="field">
-              <label for="ex-reward">回饋點數（TWD）</label>
-              <input class="input" id="ex-reward" data-field="reward" type="number" inputmode="numeric" min="0" step="1" value="${draft.reward}">
-              <span class="hint">示範：1 點 = NT$1。</span>
-            </div>
-            <div class="field" style="grid-column:1/-1">
-              <label>回饋分配方式</label>
-              <div class="segmented">
-                <button type="button" class="${draft.rewardMode === "proportional" ? "on" : ""}" data-act="reward-mode" data-mode="proportional">按比例分配</button>
-                <button type="button" class="${draft.rewardMode === "payer" ? "on" : ""}" data-act="reward-mode" data-mode="payer">全歸刷卡人</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card form-section">
-          <div class="card-head">
-            <div class="card-title"><span class="step-no">5</span>分攤方式</div>
+            <div class="card-title"><span class="step-no">2</span>分攤方式</div>
           </div>
           <div class="grid grid-2">
             ${SPLIT_MODES.map((mode) => {
@@ -500,6 +419,107 @@ function renderForm(ctx, members) {
             ? html`<p class="hint mt-8">請在上方各品項內分配數量；每個品項的分配合計需等於購買數量。</p>`
             : ""}
         </section>
+
+        <section class="card form-section">
+          <div class="card-head">
+            <div class="card-title"><span class="step-no">3</span>消費明細</div>
+          </div>
+          <div class="segmented" role="tablist" aria-label="記錄模式">
+            <button type="button" class="${draft.mode === "items" ? "on" : ""}" data-act="mode" data-mode="items">逐項記錄</button>
+            <button type="button" class="${draft.mode === "total" ? "on" : ""}" data-act="mode" data-mode="total">直接輸入總額</button>
+          </div>
+
+          ${draft.mode === "total"
+            ? html`<div class="mt-12 stack-sm">
+                <div class="field">
+                  <label for="ex-total">消費總額（日圓）</label>
+                  <input class="input ${errClass("totalAmount")}" id="ex-total" data-field="totalAmount" type="number" inputmode="decimal" min="0" step="0.1" value="${draft.totalAmount}" placeholder="0">
+                  <span class="hint">直接輸入總額時，分攤方式不能選「依品項分攤」。</span>
+                </div>
+              </div>`
+            : html`<div class="mt-12">
+                ${draft.items.map((item) => renderItem(item, members, computed))}
+                <button type="button" class="btn btn-ghost btn-block mt-8" data-act="add-item">${raw(icon("plus"))}新增品項</button>
+                ${errors.items ? html`<p class="err mt-8">${errors.items}</p>` : ""}
+              </div>`}
+        </section>
+
+        <section class="card form-section">
+          <div class="card-head">
+            <div class="card-title"><span class="step-no">4</span>付款資訊</div>
+          </div>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="ex-payer">付款人</label>
+              <select class="select" id="ex-payer" data-change="payer">
+                ${members.map((member) => html`
+                  <option value="${member.id}" ${payment.memberId === member.id ? raw("selected") : ""}>${member.nickname}</option>
+                `)}
+              </select>
+            </div>
+            <div class="field">
+              <label>付款方式</label>
+              <div class="segmented">
+                <button type="button" class="${payment.method === "cash" ? "on" : ""}" data-act="method" data-method="cash">現金</button>
+                <button type="button" class="${payment.method === "card" ? "on" : ""}" data-act="method" data-method="card">信用卡</button>
+              </div>
+            </div>
+
+            ${payment.method === "cash"
+              ? html`
+                <div class="field">
+                  <label for="ex-cash">現金金額（日圓）</label>
+                  <input class="input" id="ex-cash" data-pay-prop="jpyAmount" type="number" inputmode="decimal" min="0" step="0.1" value="${payment.jpyAmount}" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="ex-rate">匯率（TWD / JPY）</label>
+                  <input class="input" id="ex-rate" data-pay-prop="rate" type="number" inputmode="decimal" min="0" step="0.0001" value="${payment.rate}">
+                  <span class="hint">依消費日期帶入，可手動覆寫（示範值）。</span>
+                </div>
+              `
+              : html`
+                <div class="field" style="grid-column:1/-1">
+                  <label for="ex-card">實際台幣扣款（TWD）</label>
+                  <input class="input" id="ex-card" data-pay-prop="actualTwd" type="number" inputmode="decimal" min="0" step="1" value="${payment.actualTwd}" placeholder="帳單實際扣款">
+                  <span class="hint">信用卡以帳單實際扣款為準，不用系統匯率重算。</span>
+                </div>
+              `}
+          </div>
+          <p class="tiny dim mt-8">多人付款（共同出資）列為下一階段，本雛形以單一付款人示範。</p>
+        </section>
+
+        <details class="card form-section fold" data-fold="discount" ${discountOpen ? raw("open") : ""}>
+          <summary class="card-head">
+            <span class="card-title"><span class="step-no">5</span>折扣與回饋</span>
+            <span class="fold-meta">
+              ${draft.discount > 0 || draft.reward > 0
+                ? html`<span class="pill">${draft.discount > 0 ? `折扣 ${fmtJpyChi(Math.round(draft.discount * 10))}` : ""}${draft.discount > 0 && draft.reward > 0 ? "・" : ""}${draft.reward > 0 ? `回饋 ${draft.reward} 點` : ""}</span>`
+                : html`<span class="tiny dim">選填</span>`}
+              <span class="fold-chev">${raw(icon("down", 16))}</span>
+            </span>
+          </summary>
+          <div class="fold-body">
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="ex-discount">整筆折扣（日圓）</label>
+              <input class="input ${errClass("discount")}" id="ex-discount" data-field="discount" type="number" inputmode="decimal" min="0" step="0.1" value="${draft.discount}">
+              ${errors.discount ? html`<span class="err">${errors.discount}</span>` : html`<span class="hint">空白視為 0；不得大於原始金額。</span>`}
+            </div>
+            <div class="field">
+              <label for="ex-reward">回饋點數（TWD）</label>
+              <input class="input" id="ex-reward" data-field="reward" type="number" inputmode="numeric" min="0" step="1" value="${draft.reward}">
+              <span class="hint">示範：1 點 = NT$1。</span>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label>回饋分配方式</label>
+              <div class="segmented">
+                <button type="button" class="${draft.rewardMode === "proportional" ? "on" : ""}" data-act="reward-mode" data-mode="proportional">按比例分配</button>
+                <button type="button" class="${draft.rewardMode === "payer" ? "on" : ""}" data-act="reward-mode" data-mode="payer">全歸刷卡人</button>
+              </div>
+            </div>
+          </div>
+          </div>
+        </details>
 
         <section class="card form-section">
           <div class="card-head">
@@ -560,6 +580,10 @@ export const expense = {
       </main>
       ${bottomNav("ledger", ctx.route.tripId)}
     `;
+  },
+
+  mount() {
+    bindDiscountFold();
   },
 
   actions: {
