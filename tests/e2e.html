@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>uqsz2 e2e</title>
+  <style>
+    html, body { margin: 0; background: #fff; font: 13px/1.5 monospace; }
+    iframe { display: block; border: 0; width: 420px; height: 900px; }
+    #out { padding: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <pre id="out">pending</pre>
+  <iframe id="app"></iframe>
+  <script>
+    // 開發用 E2E：在 iframe 內操作實際 UI，驗證主要流程。
+    (async () => {
+      const frame = document.getElementById("app");
+      const out = document.getElementById("out");
+      const results = [];
+      try {
+      const errors = [];
+      let doc = null;
+      let win = null;
+
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const $ = (selector) => doc.querySelector(selector);
+      const $$ = (selector) => [...doc.querySelectorAll(selector)];
+      const text = (selector) => $(selector)?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+
+      function record(name, fn) {
+        try {
+          const detail = fn();
+          results.push({ name, pass: true, detail });
+        } catch (error) {
+          results.push({ name, pass: false, detail: String(error && error.message || error) });
+        }
+        out.textContent = JSON.stringify({ running: true, results });
+      }
+
+      function assert(condition, message) {
+        if (!condition) throw new Error(message);
+      }
+
+      function hookErrors(target) {
+        target.addEventListener("error", (event) => errors.push(`error: ${event.message}`));
+        target.addEventListener("unhandledrejection", (event) => errors.push(`rejection: ${event.reason}`));
+      }
+
+      async function loadApp(url = "/") {
+        const target = new URL(url, location.origin);
+        await new Promise((resolve) => {
+          frame.onload = resolve;
+          frame.src = `${target.pathname}?e2e=${Date.now()}${target.hash}`;
+        });
+        doc = frame.contentDocument;
+        win = frame.contentWindow;
+        hookErrors(win);
+        await wait(220);
+      }
+
+      function go(hash) {
+        win.location.hash = hash;
+        return wait(160);
+      }
+
+      function type(selector, value) {
+        const el = $(selector);
+        assert(el, `找不到 ${selector}`);
+        el.value = value;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        return el;
+      }
+
+      function change(selector, value) {
+        const el = $(selector);
+        assert(el, `找不到 ${selector}`);
+        el.value = value;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        return el;
+      }
+
+      function click(selector) {
+        const el = $(selector);
+        assert(el, `找不到 ${selector}`);
+        el.click();
+        return el;
+      }
+
+      function submit(selector) {
+        const form = $(selector);
+        assert(form, `找不到表單 ${selector}`);
+        form.requestSubmit();
+      }
+
+      function confirmModal() {
+        const form = $(".sheet");
+        assert(form, "確認視窗未出現");
+        form.requestSubmit();
+      }
+
+      const state = () => win.__uqsz2.state();
+
+      // 重設到乾淨示範資料
+      await loadApp("#/home");
+      win.localStorage.removeItem("uqsz2:demo-db:v1");
+      win.localStorage.removeItem("uqsz2:prefs:v1");
+      await loadApp("#/home");
+
+      const beforeTrips = state().db.trips.length;
+
+      record("首頁載入與旅程清單", () => {
+        assert($$(".trip-card").length === 3, `預期 3 張旅程卡，實際 ${$$(".trip-card").length}`);
+        assert(text(".hero h1").includes("下一趟旅行"), "首頁標題未出現");
+        return { trips: beforeTrips, cards: 3 };
+      });
+
+      // 建立旅程
+      click('[data-act="create"]');
+      await wait(80);
+      record("建立旅程對話框", () => {
+        assert($(".sheet-title")?.textContent === "建立旅程", "建立旅程對話框未開啟");
+        return "open";
+      });
+      type("#nt-name", "測試旅程 A");
+      type("#nt-country", "日本・測試");
+      type("#nt-start", "2027-01-10");
+      type("#nt-end", "2027-01-12");
+      submit(".sheet");
+      await wait(260);
+      record("建立旅程並進入總覽", () => {
+        const trip = state().db.trips.find((t) => t.name === "測試旅程 A");
+        assert(trip, "旅程未寫入");
+        assert(win.location.hash.includes(trip.id), "未導向新旅程");
+        assert(state().db.members.filter((m) => m.tripId === trip.id).length === 1, "建立者未加入");
+        return { id: trip.id, hash: win.location.hash };
+      });
+
+      // 回 home，用新旅程的邀請碼加入（建立 → 邀請碼 → 加入 完整流程）
+      const createdTrip = state().db.trips.find((t) => t.name === "測試旅程 A");
+      await go("#/home");
+      click('[data-act="join"]');
+      await wait(80);
+      type("#nj-code", createdTrip.inviteCode);
+      type("#nj-nick", "測試旅人");
+      submit(".sheet");
+      await wait(260);
+      record("以邀請碼加入旅程", () => {
+        const added = state().db.members.find((m) => m.nickname === "測試旅人");
+        assert(added, "成員未加入");
+        assert(added.tripId === createdTrip.id, "加入錯誤旅程");
+        assert(win.location.hash.includes(createdTrip.id), "未導向新旅程");
+        return { memberId: added.id, code: createdTrip.inviteCode, members: state().db.members.filter((m) => m.tripId === createdTrip.id).length };
+      });
+
+      // 記帳搜尋與日期篩選
+      await go("#/trip/t1/ledger");
+      const allRows = $$(".expense-row").length;
+      type("#ledger-q", "拉麵");
+      await wait(120);
+      record("記帳搜尋", () => {
+        const rows = $$(".expense-row");
+        assert(rows.length === 1, `搜尋「拉麵」預期 1 筆，實際 ${rows.length}`);
+        return { allRows, matched: rows.length };
+      });
+      type("#ledger-q", "");
+      await wait(120);
+
+      change('[data-change="date"]', "2026-12-02");
+      await wait(120);
+      record("記帳日期篩選", () => {
+        const rows = $$(".expense-row");
+        assert(rows.length > 0, "日期篩選後沒有資料");
+        const dates = new Set(state().db.expenses.filter((e) => e.status !== "" && rows.some((r) => r.textContent.includes(e.title))).map((e) => e.date));
+        assert([...dates].every((d) => d === "2026-12-02"), `出現非 12/02 的支出：${[...dates].join(",")}`);
+        return { rows: rows.length };
+      });
+      change('[data-change="date"]', "all");
+      await wait(120);
+
+      // 新增支出（總額模式 + 折扣 + 回饋）
+      await go("#/trip/t1/expense/new");
+      type("#ex-title", "測試晚餐");
+      type("#ex-date", "2026-12-02");
+      click('[data-act="mode"][data-mode="total"]');
+      await wait(100);
+      type("#ex-total", "5000");
+      type("#ex-cash", "5000");
+      type("#ex-rate", "0.215");
+      type("#ex-discount", "200");
+      type("#ex-reward", "50");
+      const preview = text("#summary");
+      submit("#expense-form");
+      await wait(300);
+      record("新增支出（總額／折扣／回饋）", () => {
+        const expense = state().db.expenses.find((e) => e.title === "測試晚餐");
+        if (!expense) {
+          const toast = text(".toast");
+          const errs = $$(".err").map((e) => e.textContent.trim()).filter(Boolean).join(" | ");
+          throw new Error(`支出未儲存；toast=${toast}；errs=${errs}；hash=${win.location.hash}`);
+        }
+        assert(expense.totalAmount === 5000, "總額錯誤");
+        assert(expense.discount === 200, "折扣錯誤");
+        assert(expense.reward === 50, "回饋錯誤");
+        assert(win.location.hash.endsWith("/ledger"), "儲存後未回記帳頁");
+        return { id: expense.id, preview: preview.slice(0, 80), anchor: expense.payments[0] };
+      });
+
+      const createdId = state().db.expenses.find((e) => e.title === "測試晚餐")?.id;
+
+      // 編輯支出 → 改為個人費用
+      await go(`#/trip/t1/expense/${createdId}`);
+      click('[data-act="split"][data-mode="personal"]');
+      await wait(120);
+      type("#ex-title", "測試晚餐（已編輯）");
+      submit("#expense-form");
+      await wait(300);
+      record("編輯支出並改為個人費用", () => {
+        const expense = state().db.expenses.find((e) => e.id === createdId);
+        assert(expense.title === "測試晚餐（已編輯）", "標題未更新");
+        assert(expense.splitMode === "personal", "分攤模式未更新");
+        const count = state().db.expenses.filter((e) => e.title.startsWith("測試晚餐")).length;
+        assert(count === 1, `編輯後出現重複支出：${count}`);
+        return { id: createdId, splitMode: expense.splitMode, updatedBy: expense.updatedBy };
+      });
+
+      // 取消支出（軟取消）
+      await go(`#/trip/t1/expense/${createdId}`);
+      record("取消支出入口", () => {
+        assert($('[data-act="cancel"]'), "找不到取消支出按鈕");
+        assert($("#expense-form"), "支出表單未載入");
+        return { hash: win.location.hash, createdId };
+      });
+      click('[data-act="cancel"]');
+      await wait(120);
+      confirmModal();
+      await wait(260);
+      record("取消支出（軟取消保留紀錄）", () => {
+        const expense = state().db.expenses.find((e) => e.id === createdId);
+        assert(expense, "取消後紀錄消失");
+        assert(expense.status === "cancelled", `狀態為 ${expense.status}`);
+        const row = $$(".expense-row").find((r) => r.textContent.includes("測試晚餐（已編輯）"));
+        assert(row, "已取消支出未顯示在清單");
+        assert(row.textContent.includes("已取消"), "清單未標記已取消");
+        return { status: expense.status, stillListed: true };
+      });
+
+      // 恢復已取消支出
+      await go(`#/trip/t1/expense/${createdId}`);
+      click('[data-act="restore"]');
+      await wait(260);
+      record("恢復已取消支出", () => {
+        const expense = state().db.expenses.find((e) => e.id === createdId);
+        assert(expense?.status === "active", `恢復後狀態為 ${expense?.status}`);
+        return { status: expense.status };
+      });
+
+      // 退出後重新加入：需管理者核准
+      await go("#/trip/t1/companions");
+      const leaving = state().db.members.find((m) => m.tripId === "t1" && m.nickname === "莉莉");
+      click(`[data-act="exit"][data-id="${leaving.id}"]`);
+      await wait(120);
+      confirmModal();
+      await wait(240);
+      await go("#/home");
+      click('[data-act="join"]');
+      await wait(100);
+      type("#nj-code", "KYOTO-26");
+      type("#nj-nick", "莉莉");
+      submit(".sheet");
+      await wait(180);
+      const blockedMessage = text(".sheet [data-error]");
+      click(".sheet [data-close]");
+      await wait(120);
+      await go("#/trip/t1/companions");
+      click(`[data-act="approve"][data-id="${leaving.id}"]`);
+      await wait(120);
+      confirmModal();
+      await wait(240);
+      record("退出後重新加入需核准", () => {
+        assert(blockedMessage.includes("核准"), `重新加入未被阻擋：${blockedMessage || "（空白）"}`);
+        const member = state().db.members.find((m) => m.id === leaving.id);
+        assert(member.status === "active", `核准後狀態為 ${member.status}`);
+        return { blockedMessage, status: member.status };
+      });
+
+      // 四種分攤模式切換（僅檢查 UI 接線，不改動資料）
+      await go("#/trip/t1/expense/new");
+      const splitButtons = $$('[data-act="split"]').map((b) => b.dataset.mode);
+      const activeCount = state().db.members.filter((m) => m.tripId === "t1" && m.status !== "exited").length;
+      click('[data-act="split"][data-mode="custom"]');
+      await wait(140);
+      const customInputs = $$("[data-custom]").length;
+      click('[data-act="split"][data-mode="item"]');
+      await wait(140);
+      const allocInputs = $$("[data-alloc]").length;
+      click('[data-act="split"][data-mode="personal"]');
+      await wait(140);
+      const personalHint = text("#summary");
+      record("四種分攤模式切換", () => {
+        assert(splitButtons.length === 4, `分攤選項 ${splitButtons.length} 個`);
+        assert(customInputs === activeCount, `自訂分攤輸入 ${customInputs} 個，應為 ${activeCount}`);
+        assert(allocInputs === activeCount, `依品項分配輸入 ${allocInputs} 個，應為 ${activeCount}`);
+        assert(personalHint.includes("分攤預覽"), "個人費用未更新試算");
+        return { splitButtons, customInputs, allocInputs, activeCount };
+      });
+
+      // 旅程隔離
+      await go("#/trip/t2/ledger");
+      record("不同旅程資料隔離", () => {
+        const rows = $$(".expense-row");
+        assert(rows.length > 0, "t2 沒有支出");
+        assert(!rows.some((r) => r.textContent.includes("測試晚餐")), "t2 出現 t1 的支出");
+        assert(!rows.some((r) => r.textContent.includes("拉麵小路")), "t2 出現 t1 的支出");
+        return { rows: rows.length, hash: win.location.hash };
+      });
+
+      // 行程
+      await go("#/trip/t1/schedule");
+      const spotCount = $$(".spot").length;
+      record("行程頁時間軸與交通", () => {
+        assert(spotCount > 0, "沒有景點");
+        assert($$(".transport-row").length === spotCount - 1, "交通列數量不符");
+        const select = $('[data-change="transport"]');
+        assert(select && select.options.length === 9, "交通選項不是 9 種");
+        const modes = [...select.options].map((option) => option.value);
+        const expected = ["走路", "汽車", "公車", "自行車", "機車", "火車", "捷運", "飛機", "船"];
+        assert(modes.join("/") === expected.join("/"), `交通選項不符：${modes.join("/")}`);
+        const maps = $(".spot .addr");
+        assert(maps && maps.href.includes("google.com/maps"), "缺少 Google Maps 連結");
+        return { spots: spotCount, transports: $$(".transport-row").length };
+      });
+
+      click('[data-act="add"]');
+      await wait(100);
+      type("#ns-name", "測試景點");
+      type("#ns-address", "日本京都府京都市測試町1");
+      submit(".sheet");
+      await wait(220);
+      record("新增景點", () => {
+        assert($$(".spot").length === spotCount + 1, "景點未新增");
+        const titles = $$(".spot h4").map((h) => h.textContent.trim());
+        assert(titles.includes("測試景點"), `景點標題未出現：${titles.join(",")}`);
+        const added = state().db.spots.find((s) => s.name === "測試景點");
+        assert(added, "景點未寫入資料");
+        return { spots: $$(".spot").length, id: added.id };
+      });
+
+      // 設定：深色 + 紫色 + 大字，保存後重載
+      await go("#/prefs");
+      click('[data-act="mode"][data-id="dark"]');
+      await wait(80);
+      click('[data-act="palette"][data-id="purple"]');
+      await wait(80);
+      click('[data-act="font"][data-id="large"]');
+      await wait(80);
+      click('[data-act="save"]');
+      await wait(120);
+      const applied = {
+        mode: doc.documentElement.dataset.mode,
+        palette: doc.documentElement.dataset.palette,
+        font: doc.documentElement.dataset.font
+      };
+      await loadApp("/#/prefs");
+      record("外觀設定保存與重載", () => {
+        const root = doc.documentElement;
+        assert(root.dataset.mode === "dark", `mode=${root.dataset.mode}`);
+        assert(root.dataset.palette === "purple", `palette=${root.dataset.palette}`);
+        assert(root.dataset.font === "large", `font=${root.dataset.font}`);
+        return applied;
+      });
+
+      // 還原預設
+      click('[data-act="reset"]');
+      await wait(100);
+      confirmModal();
+      await wait(200);
+      record("恢復預設外觀", () => {
+        const root = doc.documentElement;
+        assert(root.dataset.mode === "light", `mode=${root.dataset.mode}`);
+        assert(root.dataset.palette === "green", `palette=${root.dataset.palette}`);
+        return { mode: root.dataset.mode, palette: root.dataset.palette };
+      });
+
+      // 導覽切換
+      await go("#/trip/t1");
+      const labels = $$(".bottomnav .nav-item").map((a) => a.textContent.trim());
+      const navOk = [];
+      for (const label of ["行程", "記帳", "旅伴", "結算", "總覽"]) {
+        const link = $$(".bottomnav .nav-item").find((a) => a.textContent.trim() === label);
+        link.click();
+        await wait(160);
+        navOk.push({ label, hash: win.location.hash, active: doc.querySelector(".nav-item.active")?.textContent.trim() });
+      }
+      record("底部五項導覽切換", () => {
+        assert(labels.length === 5, `導覽項目 ${labels.length}`);
+        assert(navOk.every((n) => n.active === n.label), "導覽 active 狀態不符");
+        return navOk;
+      });
+
+      // 錯誤蒐集
+      const consoleErrors = errors.slice();
+      const failed = results.filter((r) => !r.pass);
+      out.textContent = JSON.stringify({
+        total: results.length,
+        passed: results.length - failed.length,
+        failed: failed.length,
+        results,
+        consoleErrors
+      }, null, 1);
+      } catch (error) {
+        out.textContent = "FATAL: " + String(error && error.stack || error) + "\n" + JSON.stringify(results);
+      }
+    })();
+  </script>
+</body>
+</html>

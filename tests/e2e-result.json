@@ -1,0 +1,196 @@
+{
+  "total": 19,
+  "passed": 19,
+  "failed": 0,
+  "results": [
+    {
+      "name": "首頁載入與旅程清單",
+      "pass": true,
+      "detail": {
+        "trips": 3,
+        "cards": 3
+      }
+    },
+    {
+      "name": "建立旅程對話框",
+      "pass": true,
+      "detail": "open"
+    },
+    {
+      "name": "建立旅程並進入總覽",
+      "pass": true,
+      "detail": {
+        "id": "t_mx6pzcuydmbd",
+        "hash": "#/trip/t_mx6pzcuydmbd"
+      }
+    },
+    {
+      "name": "以邀請碼加入旅程",
+      "pass": true,
+      "detail": {
+        "memberId": "m_mx6pzd8u4os1",
+        "code": "TRIP-BCQC",
+        "members": 2
+      }
+    },
+    {
+      "name": "記帳搜尋",
+      "pass": true,
+      "detail": {
+        "allRows": 10,
+        "matched": 1
+      }
+    },
+    {
+      "name": "記帳日期篩選",
+      "pass": true,
+      "detail": {
+        "rows": 2
+      }
+    },
+    {
+      "name": "新增支出（總額／折扣／回饋）",
+      "pass": true,
+      "detail": {
+        "id": "e_mx6pze52cr9l",
+        "preview": "品項小計¥5,000 整筆折扣−¥200 最終總額¥4,800 付款合計（台幣）NT$1,075 分攤預覽（日圓） 阿宏 ¥1,200 小美 ¥1,200 阿哲",
+        "anchor": {
+          "id": "p_mx6pzdxusjka",
+          "memberId": "m1",
+          "method": "cash",
+          "jpyAmount": 5000,
+          "rate": 0.215,
+          "actualTwd": ""
+        }
+      }
+    },
+    {
+      "name": "編輯支出並改為個人費用",
+      "pass": true,
+      "detail": {
+        "id": "e_mx6pze52cr9l",
+        "splitMode": "personal",
+        "updatedBy": "阿宏"
+      }
+    },
+    {
+      "name": "取消支出入口",
+      "pass": true,
+      "detail": {
+        "hash": "#/trip/t1/expense/e_mx6pze52cr9l",
+        "createdId": "e_mx6pze52cr9l"
+      }
+    },
+    {
+      "name": "取消支出（軟取消保留紀錄）",
+      "pass": true,
+      "detail": {
+        "status": "cancelled",
+        "stillListed": true
+      }
+    },
+    {
+      "name": "恢復已取消支出",
+      "pass": true,
+      "detail": {
+        "status": "active"
+      }
+    },
+    {
+      "name": "退出後重新加入需核准",
+      "pass": true,
+      "detail": {
+        "blockedMessage": "此暱稱曾退出這趟旅程，重新加入需由管理者核准",
+        "status": "active"
+      }
+    },
+    {
+      "name": "四種分攤模式切換",
+      "pass": true,
+      "detail": {
+        "splitButtons": [
+          "personal",
+          "average",
+          "custom",
+          "item"
+        ],
+        "customInputs": 4,
+        "allocInputs": 4,
+        "activeCount": 4
+      }
+    },
+    {
+      "name": "不同旅程資料隔離",
+      "pass": true,
+      "detail": {
+        "rows": 1,
+        "hash": "#/trip/t2/ledger"
+      }
+    },
+    {
+      "name": "行程頁時間軸與交通",
+      "pass": true,
+      "detail": {
+        "spots": 4,
+        "transports": 3
+      }
+    },
+    {
+      "name": "新增景點",
+      "pass": true,
+      "detail": {
+        "spots": 5,
+        "id": "s_mx6pzhkeiz3p"
+      }
+    },
+    {
+      "name": "外觀設定保存與重載",
+      "pass": true,
+      "detail": {
+        "mode": "dark",
+        "palette": "purple",
+        "font": "large"
+      }
+    },
+    {
+      "name": "恢復預設外觀",
+      "pass": true,
+      "detail": {
+        "mode": "light",
+        "palette": "green"
+      }
+    },
+    {
+      "name": "底部五項導覽切換",
+      "pass": true,
+      "detail": [
+        {
+          "label": "行程",
+          "hash": "#/trip/t1/schedule",
+          "active": "行程"
+        },
+        {
+          "label": "記帳",
+          "hash": "#/trip/t1/ledger",
+          "active": "記帳"
+        },
+        {
+          "label": "旅伴",
+          "hash": "#/trip/t1/companions",
+          "active": "旅伴"
+        },
+        {
+          "label": "結算",
+          "hash": "#/trip/t1/settle",
+          "active": "結算"
+        },
+        {
+          "label": "總覽",
+          "hash": "#/trip/t1",
+          "active": "總覽"
+        }
+      ]
+    }
+  ],
+  "consoleErrors": []
+}

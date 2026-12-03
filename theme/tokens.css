@@ -1,0 +1,126 @@
+/* u起分帳_前端重製 — 設計變數（與舊版無共用程式碼） */
+:root {
+  --bg: #f4f6f3;
+  --surface: #ffffff;
+  --surface-2: #edf1ed;
+  --ink: #1b241f;
+  --ink-2: #5c6b63;
+  --ink-3: #8b978f;
+  --line: #e2e8e3;
+  --accent: #2f6b4f;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2efe8;
+  --danger: #c23b32;
+  --danger-soft: #fdeceb;
+  --ok: #2f7d5b;
+  --warn: #b0761c;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --shadow: 0 1px 2px rgba(20, 32, 26, .05), 0 10px 26px rgba(20, 32, 26, .06);
+  --shadow-lift: 0 2px 6px rgba(20, 32, 26, .08), 0 18px 40px rgba(20, 32, 26, .10);
+
+  --font-scale: 1;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --font-num: "SF Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --tap: 44px;
+  --nav-h: 66px;
+  --page-max: 1120px;
+}
+
+/* 主題色 */
+html[data-palette="green"] { --accent: #2f6b4f; --accent-soft: #e2efe8; }
+html[data-palette="blue"]  { --accent: #2563eb; --accent-soft: #e4ecfd; }
+html[data-palette="orange"]{ --accent: #c96a12; --accent-soft: #fbeadc; }
+html[data-palette="purple"]{ --accent: #6d4bc4; --accent-soft: #ece6fa; }
+
+/* 介面風格 */
+html[data-style="clean"] {
+  --radius: 18px; --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(20, 32, 26, .05), 0 10px 26px rgba(20, 32, 26, .06);
+}
+html[data-style="life"] {
+  --radius: 26px; --radius-sm: 16px;
+  --bg: #faf6ee;
+  --surface: #fffdf8;
+  --surface-2: #f3ecdd;
+  --line: #ece3d2;
+  --shadow: 0 2px 4px rgba(90, 70, 40, .05), 0 14px 30px rgba(90, 70, 40, .09);
+}
+html[data-style="tech"] {
+  --radius: 12px; --radius-sm: 9px;
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #e4e9f2;
+  --line: #d5dce8;
+  --ink: #101725;
+  --ink-2: #4d5a70;
+  --shadow: 0 1px 0 rgba(16, 23, 37, .04), 0 8px 22px rgba(16, 23, 37, .07);
+}
+html[data-style="tech"] .num,
+html[data-style="tech"] .stat strong,
+html[data-style="tech"] .amount {
+  font-family: var(--font-num);
+  letter-spacing: -.02em;
+}
+
+/* 深色模式 */
+html[data-mode="dark"] {
+  --bg: #101512;
+  --surface: #171e1a;
+  --surface-2: #1f2822;
+  --ink: #edf2ee;
+  --ink-2: #a3b1a8;
+  --ink-3: #7d8b83;
+  --line: #2a342d;
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  --danger-soft: #3a1d1b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 28px rgba(0, 0, 0, .28);
+  --shadow-lift: 0 4px 10px rgba(0, 0, 0, .4), 0 22px 48px rgba(0, 0, 0, .35);
+}
+html[data-style="life"][data-mode="dark"] {
+  --bg: #171410;
+  --surface: #201c16;
+  --surface-2: #2a251d;
+  --line: #352f25;
+  --ink: #f3ece0;
+  --ink-2: #b9ae9c;
+}
+html[data-style="tech"][data-mode="dark"] {
+  --bg: #0b0f16;
+  --surface: #121924;
+  --surface-2: #1a2331;
+  --line: #253044;
+  --ink: #e8eefb;
+  --ink-2: #9aa8bf;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-mode="system"] {
+    --bg: #101512;
+    --surface: #171e1a;
+    --surface-2: #1f2822;
+    --ink: #edf2ee;
+    --ink-2: #a3b1a8;
+    --ink-3: #7d8b83;
+    --line: #2a342d;
+    --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface));
+    --danger-soft: #3a1d1b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 28px rgba(0, 0, 0, .28);
+    --shadow-lift: 0 4px 10px rgba(0, 0, 0, .4), 0 22px 48px rgba(0, 0, 0, .35);
+  }
+  html[data-style="life"][data-mode="system"] {
+    --bg: #171410; --surface: #201c16; --surface-2: #2a251d;
+    --line: #352f25; --ink: #f3ece0; --ink-2: #b9ae9c;
+  }
+  html[data-style="tech"][data-mode="system"] {
+    --bg: #0b0f16; --surface: #121924; --surface-2: #1a2331;
+    --line: #253044; --ink: #e8eefb; --ink-2: #9aa8bf;
+  }
+}
+
+/* 字體大小 */
+html[data-font="large"] { --font-scale: 1.12; }

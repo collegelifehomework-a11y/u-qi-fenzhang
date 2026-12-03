@@ -1,0 +1,606 @@
+{
+  "browser": "Chrome/158.0.8127.89",
+  "profiles": [
+    {
+      "width": 360,
+      "height": 780,
+      "mobile": true,
+      "label": "手機窄螢幕",
+      "screenshots": [
+        "360-home",
+        "360-trip",
+        "360-schedule",
+        "360-ledger",
+        "360-expense-new",
+        "360-expense-edit",
+        "360-companions",
+        "360-settle",
+        "360-prefs"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "label": "手機一般螢幕",
+      "screenshots": [
+        "390-home",
+        "390-trip",
+        "390-schedule",
+        "390-ledger",
+        "390-expense-new",
+        "390-expense-edit",
+        "390-companions",
+        "390-settle",
+        "390-prefs"
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mobile": false,
+      "label": "平板",
+      "screenshots": [
+        "768-home",
+        "768-trip",
+        "768-schedule",
+        "768-ledger",
+        "768-expense-new",
+        "768-expense-edit",
+        "768-companions",
+        "768-settle",
+        "768-prefs"
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "mobile": false,
+      "label": "桌面",
+      "screenshots": [
+        "1280-home",
+        "1280-trip",
+        "1280-schedule",
+        "1280-ledger",
+        "1280-expense-new",
+        "1280-expense-edit",
+        "1280-companions",
+        "1280-settle",
+        "1280-prefs"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "width": 360,
+      "page": "home",
+      "label": "首頁",
+      "title": "u 起分帳｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 8,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "trip",
+      "label": "旅程總覽",
+      "title": "旅程總覽・京都・大阪慢旅｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "總覽",
+      "interactive": 17,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "schedule",
+      "label": "行程",
+      "title": "行程安排",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "行程",
+      "interactive": 34,
+      "smallTargets": [],
+      "overflowers": [
+        {
+          "tag": "button",
+          "cls": "day-tab ",
+          "right": 470
+        },
+        {
+          "tag": "span",
+          "cls": "d",
+          "right": 409
+        },
+        {
+          "tag": "span",
+          "cls": "w",
+          "right": 457
+        },
+        {
+          "tag": "button",
+          "cls": "day-tab ",
+          "right": 580
+        },
+        {
+          "tag": "span",
+          "cls": "d",
+          "right": 519
+        },
+        {
+          "tag": "span",
+          "cls": "w",
+          "right": 567
+        }
+      ]
+    },
+    {
+      "width": 360,
+      "page": "ledger",
+      "label": "記帳",
+      "title": "記帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 28,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "expense-new",
+      "label": "新增支出",
+      "title": "新增支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "expense-edit",
+      "label": "編輯支出",
+      "title": "編輯支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "companions",
+      "label": "旅伴",
+      "title": "旅伴",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "旅伴",
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "settle",
+      "label": "結算",
+      "title": "結算",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "結算",
+      "interactive": 9,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 360,
+      "page": "prefs",
+      "label": "設定",
+      "title": "設定",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "home",
+      "label": "首頁",
+      "title": "u 起分帳｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 8,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "trip",
+      "label": "旅程總覽",
+      "title": "旅程總覽・京都・大阪慢旅｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "總覽",
+      "interactive": 17,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "schedule",
+      "label": "行程",
+      "title": "行程安排",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "行程",
+      "interactive": 34,
+      "smallTargets": [],
+      "overflowers": [
+        {
+          "tag": "button",
+          "cls": "day-tab ",
+          "right": 470
+        },
+        {
+          "tag": "span",
+          "cls": "d",
+          "right": 409
+        },
+        {
+          "tag": "span",
+          "cls": "w",
+          "right": 457
+        },
+        {
+          "tag": "button",
+          "cls": "day-tab ",
+          "right": 580
+        },
+        {
+          "tag": "span",
+          "cls": "d",
+          "right": 519
+        },
+        {
+          "tag": "span",
+          "cls": "w",
+          "right": 567
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "page": "ledger",
+      "label": "記帳",
+      "title": "記帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 28,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "expense-new",
+      "label": "新增支出",
+      "title": "新增支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "expense-edit",
+      "label": "編輯支出",
+      "title": "編輯支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "companions",
+      "label": "旅伴",
+      "title": "旅伴",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "旅伴",
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "settle",
+      "label": "結算",
+      "title": "結算",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "結算",
+      "interactive": 9,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 390,
+      "page": "prefs",
+      "label": "設定",
+      "title": "設定",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "home",
+      "label": "首頁",
+      "title": "u 起分帳｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 8,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "trip",
+      "label": "旅程總覽",
+      "title": "旅程總覽・京都・大阪慢旅｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "總覽",
+      "interactive": 17,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "schedule",
+      "label": "行程",
+      "title": "行程安排",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "行程",
+      "interactive": 34,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "ledger",
+      "label": "記帳",
+      "title": "記帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 28,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "expense-new",
+      "label": "新增支出",
+      "title": "新增支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "expense-edit",
+      "label": "編輯支出",
+      "title": "編輯支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "companions",
+      "label": "旅伴",
+      "title": "旅伴",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "旅伴",
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "settle",
+      "label": "結算",
+      "title": "結算",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "結算",
+      "interactive": 9,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 768,
+      "page": "prefs",
+      "label": "設定",
+      "title": "設定",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "home",
+      "label": "首頁",
+      "title": "u 起分帳｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 8,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "trip",
+      "label": "旅程總覽",
+      "title": "旅程總覽・京都・大阪慢旅｜u 起分帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "總覽",
+      "interactive": 17,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "schedule",
+      "label": "行程",
+      "title": "行程安排",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "行程",
+      "interactive": 34,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "ledger",
+      "label": "記帳",
+      "title": "記帳",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 28,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "expense-new",
+      "label": "新增支出",
+      "title": "新增支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "expense-edit",
+      "label": "編輯支出",
+      "title": "編輯支出",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "記帳",
+      "interactive": 39,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "companions",
+      "label": "旅伴",
+      "title": "旅伴",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "旅伴",
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "settle",
+      "label": "結算",
+      "title": "結算",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 5,
+      "navActive": "結算",
+      "interactive": 9,
+      "smallTargets": [],
+      "overflowers": []
+    },
+    {
+      "width": 1280,
+      "page": "prefs",
+      "label": "設定",
+      "title": "設定",
+      "overflowX": 0,
+      "bodyOverflow": 0,
+      "navItems": 0,
+      "navActive": null,
+      "interactive": 19,
+      "smallTargets": [],
+      "overflowers": []
+    }
+  ],
+  "consoleErrors": []
+}
