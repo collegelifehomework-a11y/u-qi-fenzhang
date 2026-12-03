@@ -321,26 +321,85 @@ function seed() {
   ];
 
   const spots = [
-    { id: "s1", tripId: "t1", date: "2026-11-28", order: 0, name: "關西國際機場", address: "日本大阪府泉佐野市泉州空港北1", note: "入境、領行李", dwell: 40, transport: "火車", travelMin: 75 },
-    { id: "s2", tripId: "t1", date: "2026-11-28", order: 1, name: "京都車站", address: "日本京都府京都市下京區東塩小路町", note: "買 ICOCA、寄放行李", dwell: 30, transport: "公車", travelMin: 15 },
-    { id: "s3", tripId: "t1", date: "2026-11-28", order: 2, name: "町家民宿 check-in", address: "日本京都府京都市下京區", note: "密碼鎖 4821", dwell: 30, transport: "走路", travelMin: 12 },
-    { id: "s4", tripId: "t1", date: "2026-11-28", order: 3, name: "拉麵小路", address: "日本京都府京都市下京區烏丸通塩小路下ル東塩小路町 902", note: "京都車站 10 樓", dwell: 70, transport: "走路", travelMin: 0 },
-    { id: "s5", tripId: "t1", date: "2026-11-29", order: 0, name: "伏見稻荷大社", address: "日本京都府京都市伏見區深草藪之內町68", note: "千本鳥居", dwell: 90, transport: "火車", travelMin: 20 },
-    { id: "s6", tripId: "t1", date: "2026-11-29", order: 1, name: "錦市場", address: "日本京都府京都市中京區錦小路通", note: "午餐、小吃", dwell: 75, transport: "公車", travelMin: 25 },
-    { id: "s7", tripId: "t1", date: "2026-11-29", order: 2, name: "鴨川河畔散步", address: "日本京都府京都市中京區鴨川", note: "傍晚氣氛最好", dwell: 45, transport: "走路", travelMin: 0 },
-    { id: "s8", tripId: "t1", date: "2026-11-30", order: 0, name: "清水寺", address: "日本京都府京都市東山區清水1丁目294", note: "門票 ¥400", dwell: 90, transport: "走路", travelMin: 15 },
-    { id: "s9", tripId: "t1", date: "2026-11-30", order: 1, name: "二年坂・三年坂", address: "日本京都府京都市東山區", note: "和菓子、雜貨", dwell: 60, transport: "走路", travelMin: 10 },
-    { id: "s10", tripId: "t1", date: "2026-11-30", order: 2, name: "八坂神社", address: "日本京都府京都市東山區祇園町北側625", note: "點燈到 21:00", dwell: 40, transport: "走路", travelMin: 0 },
-    { id: "s11", tripId: "t1", date: "2026-12-01", order: 0, name: "嵐山竹林小徑", address: "日本京都府京都市右京區嵯峨小倉山田淵山町", note: "早點到避開人潮", dwell: 60, transport: "走路", travelMin: 10 },
-    { id: "s12", tripId: "t1", date: "2026-12-01", order: 1, name: "渡月橋", address: "日本京都府京都市右京區嵯峨天龍寺芒ノ馬場町", note: "拍照", dwell: 30, transport: "走路", travelMin: 5 },
-    { id: "s13", tripId: "t1", date: "2026-12-01", order: 2, name: "嵐山小火車", address: "日本京都府京都市右京區嵯峨天龍寺車道町", note: "トロッコ嵯峨站", dwell: 60, transport: "火車", travelMin: 20 },
-    { id: "s14", tripId: "t1", date: "2026-12-02", order: 0, name: "京都車站最後採買", address: "日本京都府京都市下京區東塩小路町", note: "伴手禮", dwell: 45, transport: "火車", travelMin: 75 },
-    { id: "s15", tripId: "t1", date: "2026-12-02", order: 1, name: "關西國際機場", address: "日本大阪府泉佐野市泉州空港北1", note: "提早 2.5 小時到", dwell: 90, transport: "走路", travelMin: 0 },
-    { id: "s16", tripId: "t2", date: "2026-12-24", order: 0, name: "成田機場", address: "日本千葉縣成田市三里塚御料牧場1-1", note: "", dwell: 40, transport: "火車", travelMin: 60 },
-    { id: "s17", tripId: "t2", date: "2026-12-24", order: 1, name: "澀谷十字路口", address: "日本東京都澀谷區道玄坂2丁目", note: "聖誕燈飾", dwell: 60, transport: "走路", travelMin: 0 }
+    { id: "s1", tripId: "t1", date: "2026-11-28", order: 0, name: "關西國際機場", address: "日本大阪府泉佐野市泉州空港北1", note: "入境、領行李", dwell: 40 },
+    { id: "s2", tripId: "t1", date: "2026-11-28", order: 1, name: "京都車站", address: "日本京都府京都市下京區東塩小路町", note: "買 ICOCA、寄放行李", dwell: 30 },
+    { id: "s3", tripId: "t1", date: "2026-11-28", order: 2, name: "町家民宿 check-in", address: "日本京都府京都市下京區", note: "密碼鎖 4821", dwell: 30 },
+    { id: "s4", tripId: "t1", date: "2026-11-28", order: 3, name: "拉麵小路", address: "日本京都府京都市下京區烏丸通塩小路下ル東塩小路町 902", note: "京都車站 10 樓", dwell: 70 },
+    { id: "s5", tripId: "t1", date: "2026-11-29", order: 0, name: "伏見稻荷大社", address: "日本京都府京都市伏見區深草藪之內町68", note: "千本鳥居", dwell: 90 },
+    { id: "s6", tripId: "t1", date: "2026-11-29", order: 1, name: "錦市場", address: "日本京都府京都市中京區錦小路通", note: "午餐、小吃", dwell: 75 },
+    { id: "s7", tripId: "t1", date: "2026-11-29", order: 2, name: "鴨川河畔散步", address: "日本京都府京都市中京區鴨川", note: "傍晚氣氛最好", dwell: 45 },
+    { id: "s8", tripId: "t1", date: "2026-11-30", order: 0, name: "清水寺", address: "日本京都府京都市東山區清水1丁目294", note: "門票 ¥400", dwell: 90 },
+    { id: "s9", tripId: "t1", date: "2026-11-30", order: 1, name: "二年坂・三年坂", address: "日本京都府京都市東山區", note: "和菓子、雜貨", dwell: 60 },
+    { id: "s10", tripId: "t1", date: "2026-11-30", order: 2, name: "八坂神社", address: "日本京都府京都市東山區祇園町北側625", note: "點燈到 21:00", dwell: 40 },
+    { id: "s11", tripId: "t1", date: "2026-12-01", order: 0, name: "嵐山竹林小徑", address: "日本京都府京都市右京區嵯峨小倉山田淵山町", note: "早點到避開人潮", dwell: 60 },
+    { id: "s12", tripId: "t1", date: "2026-12-01", order: 1, name: "渡月橋", address: "日本京都府京都市右京區嵯峨天龍寺芒ノ馬場町", note: "拍照", dwell: 30 },
+    { id: "s13", tripId: "t1", date: "2026-12-01", order: 2, name: "嵐山小火車", address: "日本京都府京都市右京區嵯峨天龍寺車道町", note: "トロッコ嵯峨站", dwell: 60 },
+    { id: "s14", tripId: "t1", date: "2026-12-02", order: 0, name: "京都車站最後採買", address: "日本京都府京都市下京區東塩小路町", note: "伴手禮", dwell: 45 },
+    { id: "s15", tripId: "t1", date: "2026-12-02", order: 1, name: "關西國際機場", address: "日本大阪府泉佐野市泉州空港北1", note: "提早 2.5 小時到", dwell: 90 },
+    { id: "s16", tripId: "t2", date: "2026-12-24", order: 0, name: "成田機場", address: "日本千葉縣成田市三里塚御料牧場1-1", note: "", dwell: 40 },
+    { id: "s17", tripId: "t2", date: "2026-12-24", order: 1, name: "澀谷十字路口", address: "日本東京都澀谷區道玄坂2丁目", note: "聖誕燈飾", dwell: 60 }
   ];
 
-  return { trips, members, expenses, spots };
+  // 路段資料獨立存放：fromSpotId → toSpotId 之間才有交通方式與時間。
+  const legs = [
+    { id: "l1", tripId: "t1", date: "2026-11-28", fromSpotId: "s1", toSpotId: "s2", transport: "火車", travelMin: 75 },
+    { id: "l2", tripId: "t1", date: "2026-11-28", fromSpotId: "s2", toSpotId: "s3", transport: "公車", travelMin: 15 },
+    { id: "l3", tripId: "t1", date: "2026-11-28", fromSpotId: "s3", toSpotId: "s4", transport: "走路", travelMin: 12 },
+    { id: "l4", tripId: "t1", date: "2026-11-29", fromSpotId: "s5", toSpotId: "s6", transport: "火車", travelMin: 20 },
+    { id: "l5", tripId: "t1", date: "2026-11-29", fromSpotId: "s6", toSpotId: "s7", transport: "公車", travelMin: 25 },
+    { id: "l6", tripId: "t1", date: "2026-11-30", fromSpotId: "s8", toSpotId: "s9", transport: "走路", travelMin: 15 },
+    { id: "l7", tripId: "t1", date: "2026-11-30", fromSpotId: "s9", toSpotId: "s10", transport: "走路", travelMin: 10 },
+    { id: "l8", tripId: "t1", date: "2026-12-01", fromSpotId: "s11", toSpotId: "s12", transport: "走路", travelMin: 10 },
+    { id: "l9", tripId: "t1", date: "2026-12-01", fromSpotId: "s12", toSpotId: "s13", transport: "走路", travelMin: 5 },
+    { id: "l10", tripId: "t1", date: "2026-12-02", fromSpotId: "s14", toSpotId: "s15", transport: "火車", travelMin: 75 },
+    { id: "l11", tripId: "t2", date: "2026-12-24", fromSpotId: "s16", toSpotId: "s17", transport: "火車", travelMin: 60 }
+  ];
+
+  return { trips, members, expenses, spots, legs };
+}
+
+export function normalizeDb(db) {
+  if (!db || typeof db !== "object") return db;
+  if (!Array.isArray(db.spots)) db.spots = [];
+
+  // 舊資料沒有 legs：把景點上的 transport／travelMin 轉成獨立路段。
+  if (!Array.isArray(db.legs)) {
+    db.legs = [];
+    const groups = new Map();
+    for (const spot of db.spots) {
+      const key = `${spot.tripId}|${spot.date}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(spot);
+    }
+    for (const list of groups.values()) {
+      list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      for (let index = 0; index < list.length - 1; index += 1) {
+        const from = list[index];
+        const to = list[index + 1];
+        if (from.transport || from.travelMin) {
+          db.legs.push({
+            id: `l_${from.id}_${to.id}`,
+            tripId: from.tripId,
+            date: from.date,
+            fromSpotId: from.id,
+            toSpotId: to.id,
+            transport: from.transport || "走路",
+            travelMin: Math.max(0, Number(from.travelMin) || 0)
+          });
+        }
+      }
+    }
+  }
+
+  // 景點本身不再持有交通欄位。
+  for (const spot of db.spots) {
+    delete spot.transport;
+    delete spot.travelMin;
+  }
+  for (const leg of db.legs) {
+    if (!leg.id) leg.id = `l_${leg.fromSpotId}_${leg.toSpotId}`;
+  }
+  return db;
 }
 
 export function loadDb() {
@@ -348,12 +407,12 @@ export function loadDb() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.trips)) return parsed;
+      if (parsed && Array.isArray(parsed.trips)) return normalizeDb(parsed);
     }
   } catch (error) {
     console.warn("[uqsz2] 讀取示範資料失敗，改用初始資料", error);
   }
-  return seed();
+  return normalizeDb(seed());
 }
 
 export function saveDb(db) {
@@ -370,7 +429,7 @@ export function resetDb() {
   } catch {
     /* ignore */
   }
-  return seed();
+  return normalizeDb(seed());
 }
 
 export { seed };

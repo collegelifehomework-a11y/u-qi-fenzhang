@@ -6,7 +6,7 @@ const state = {
   db: loadDb(),
   ui: {
     ledger: { q: "", date: "all", sort: "desc", collapsed: {} },
-    schedule: { date: null },
+    schedule: { date: null, tripId: null },
     lastSavedExpense: null
   }
 };
