@@ -6,23 +6,45 @@ export const TRANSPORT_MODES = [
 
 export const DAY_START_MINUTES = 9 * 60;
 
+/** 路段資料以「前後景點」為鍵，避免把交通綁在單一景點上。 */
+export function legKey(fromSpotId, toSpotId) {
+  return `${fromSpotId}__${toSpotId}`;
+}
+
+export function indexLegs(legs = []) {
+  const map = new Map();
+  for (const leg of legs) {
+    if (leg?.fromSpotId && leg?.toSpotId) {
+      map.set(legKey(leg.fromSpotId, leg.toSpotId), leg);
+    }
+  }
+  return map;
+}
+
 /**
- * 由每日開始時間、停留時間、交通時間依序推算抵達／出發。
+ * 由每日開始時間、停留時間、路段交通時間依序推算抵達／出發。
  * 跨午夜時回傳 dayOffset > 0。
+ * 第三個參數為路段陣列；若未提供，才退回舊版 spot.travelMin（僅供舊資料相容）。
  */
-export function computeTimeline(spots, startMinutes = DAY_START_MINUTES) {
+export function computeTimeline(spots, startMinutes = DAY_START_MINUTES, legs = []) {
+  const legMap = indexLegs(legs);
   let clock = Number(startMinutes) || 0;
   return spots.map((spot, index) => {
     const arrive = clock;
     const dwell = Math.max(0, Number(spot.dwell) || 0);
     const depart = arrive + dwell;
-    const travel = Math.max(0, Number(spot.travelMin) || 0);
+    const next = spots[index + 1] ?? null;
+    const leg = next ? legMap.get(legKey(spot.id, next.id)) ?? null : null;
+    const legacyTravel = Math.max(0, Number(spot.travelMin) || 0);
+    const travel = next ? (leg ? Math.max(0, Number(leg.travelMin) || 0) : legacyTravel) : 0;
     clock = depart + travel;
     return {
       ...spot,
       index,
       arrive,
       depart,
+      leg,
+      travelMin: travel,
       dayOffset: Math.floor(arrive / 1440),
       arriveLabel: fmtMinutes(arrive),
       departLabel: fmtMinutes(depart)
